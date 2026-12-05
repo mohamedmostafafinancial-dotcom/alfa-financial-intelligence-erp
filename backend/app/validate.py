@@ -163,9 +163,15 @@ def run_all(session: Session, year: int = 2025):
                     f"net result {net_result}, RE movement {re_close - prior_re}"))
 
     # 10. Cash-flow statement: net movement = change in cash GL accounts
-    cash_open = sum(D(v) for v in [balance(session, c, upto=date(year - 1, 12, 31)) for c in ("1101", "1102", "1103", "1104")])
+    def _opening(code):
+        return D(session.execute(
+            select(_sum_col(m.JournalLine.debit - m.JournalLine.credit)).join(m.JournalEntry).join(m.Account)
+            .where(m.Account.code == code, m.JournalEntry.entry_type == "OPENING",
+                   m.JournalEntry.status == "POSTED")).scalar())
+    cash_open = sum(_opening(c) for c in ("1101", "1102", "1103", "1104"))
     cash_close = sum(D(v) for v in [balance(session, c, upto=yend) for c in ("1101", "1102", "1103", "1104")])
-    movement = sum(b[4] for b in balances_by_account(session, "11", upto=yend, since=ystart).values())
+    movement = sum(b[4] for b in balances_by_account(session, "11", upto=yend, since=ystart,
+                                                     entry_types_excl=("CLOSING", "OPENING")).values())
     out.append(_cmp(10, "Cash movement in year = closing - opening cash", cash_close - cash_open, movement,
                     f"opening {cash_open}, closing {cash_close}"))
 

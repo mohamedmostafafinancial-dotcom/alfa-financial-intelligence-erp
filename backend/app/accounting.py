@@ -65,6 +65,7 @@ def _db_status(session, entry_id):
 # Audit log with hash chain
 # ---------------------------------------------------------------------------------------------
 def audit(session: Session, username: str, action: str, entity: str, entity_id, detail=None):
+    session.flush()  # autoflush is off: make pending audit rows visible before chaining
     last = session.execute(select(AuditLog).order_by(AuditLog.id.desc()).limit(1)).scalars().first()
     prev = last.hash if last else "GENESIS"
     ts = datetime.utcnow()
