@@ -51,3 +51,24 @@ def decode_token(token: str) -> dict:
 
 def can(role: str, permission: str) -> bool:
     return role in PERMISSIONS.get(permission, [])
+
+# ---- Phase 2 permissions ------------------------------------------------------------------------------------------
+PERMISSIONS.update({
+    "group.view": PERMISSIONS["view"],
+    "group.post": ["SYSTEM_ADMIN", "FINANCE_MANAGER", "CHIEF_ACCOUNTANT", "ACCOUNTANT"],
+    "group.consolidate": ["SYSTEM_ADMIN", "FINANCE_MANAGER", "CHIEF_ACCOUNTANT", "EXECUTIVE", "INTERNAL_AUDITOR"],
+    "fx.edit": ["FINANCE_MANAGER", "CHIEF_ACCOUNTANT"],
+    "policy.edit": ["FINANCE_MANAGER"],
+    "model.edit": ["FINANCE_MANAGER", "EXECUTIVE", "COST_CONTROLLER"],
+    "ifrs.run": ["FINANCE_MANAGER", "CHIEF_ACCOUNTANT"],
+    "backup.run": ["SYSTEM_ADMIN", "FINANCE_MANAGER"],
+    "approval.request": ["FINANCE_MANAGER", "CHIEF_ACCOUNTANT", "ACCOUNTANT", "COST_CONTROLLER"],
+    "approval.decide": ["FINANCE_MANAGER", "CHIEF_ACCOUNTANT"],
+    "session.manage": ["SYSTEM_ADMIN", "FINANCE_MANAGER"],
+})
+
+
+def make_token_jti(username: str, role: str, jti: str, hours: int = None) -> str:
+    payload = {"sub": username, "role": role, "jti": jti,
+               "exp": datetime.utcnow() + timedelta(hours=hours or TOKEN_HOURS)}
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGO)
