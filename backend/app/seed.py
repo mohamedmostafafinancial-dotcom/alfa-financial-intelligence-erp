@@ -27,7 +27,16 @@ from .p3 import models as _p3_models  # noqa: F401  (registers Phase 3 tables)
 
 D = Decimal
 YEAR = 2025
-DEMO_PASSWORD = "Demo@2025!"
+import os as _os, secrets as _secrets
+# Demo-only default. In production set ALFA_DEMO_PASSWORD, or ALFA_ENV=production generates a random one
+# (printed once at seed time).
+if _os.getenv("ALFA_DEMO_PASSWORD"):
+    DEMO_PASSWORD = _os.environ["ALFA_DEMO_PASSWORD"]
+elif _os.getenv("ALFA_ENV") == "production":
+    DEMO_PASSWORD = _secrets.token_urlsafe(14) + "aA1!"
+    print("Generated seed password (shown once):", DEMO_PASSWORD)
+else:
+    DEMO_PASSWORD = "Demo@2025!"
 USERS = [
     ("admin", "System Administrator", "مدير النظام", "SYSTEM_ADMIN"),
     ("finance.manager", "Finance Manager", "المدير المالي", "FINANCE_MANAGER"),
@@ -36,6 +45,9 @@ USERS = [
     ("cost.controller", "Cost Controller", "مراقب التكاليف", "COST_CONTROLLER"),
     ("auditor", "Internal Auditor", "المراجع الداخلي", "INTERNAL_AUDITOR"),
     ("executive", "Executive Management", "الإدارة التنفيذية", "EXECUTIVE"),
+    ("treasury.officer", "Treasury Officer", "مسؤول الخزينة", "TREASURY_OFFICER"),
+    ("tax.specialist", "Tax Specialist", "أخصائي ضرائب", "TAX_SPECIALIST"),
+    ("financial.analyst", "Financial Analyst", "محلل مالي", "FINANCIAL_ANALYST"),
 ]
 
 

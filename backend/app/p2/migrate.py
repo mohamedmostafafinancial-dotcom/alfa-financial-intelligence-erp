@@ -24,9 +24,15 @@ def _m002(session):
     m002(session)
 
 
+def _m003(session):
+    from ..p4.migrate import m003
+    m003(session)
+
+
 MIGRATIONS = [
     ("001", "phase2_schema", _m001),
     ("002", "phase3_schema_v2_1_0", _m002),
+    ("003", "v2_2_0_schema", _m003),
 ]
 
 

@@ -6,6 +6,8 @@ import bcrypt
 import jwt
 
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret-change-me")
+if os.getenv("ALFA_ENV") == "production" and (SECRET_KEY == "dev-only-secret-change-me" or len(SECRET_KEY) < 32):
+    raise RuntimeError("ALFA_ENV=production requires SECRET_KEY (32+ characters) to be set")
 ALGO = "HS256"
 TOKEN_HOURS = int(os.getenv("TOKEN_HOURS", "12"))
 
