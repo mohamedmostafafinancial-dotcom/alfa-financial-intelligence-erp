@@ -10,6 +10,12 @@ A complete, runnable financial-intelligence and ERP demonstration built for the 
 > deterministic rule-based assistant - no generative model. No ZATCA integration exists or is
 > claimed; the VAT return and Zakat working paper are demonstrations only.
 
+## v2.2.0 - Enterprise Integration & Professional User Experience
+
+Twelve module workspaces (audit, costing, tax, financial control, FP&A, CFO, IFRS, valuation, advisory, group, treasury, data warehouse) in the web UI, a unified posting service, ten server-enforced roles, a 25-report Reporting Center (Arabic/English, PDF/Excel/Word) and a separate five-company demo environment. Read `docs/V2_2_IMPLEMENTATION_REPORT.md` first: it lists what is done and, just as important, what is not (Docker untested, ZATCA simulated only, tax rates unverified, an open opening-VAT item). This is **not** declared production ready.
+
+Quick start: see `docs/DEPLOYMENT_GUIDE.md`. Passwords are never in the repo: set `ALFA_DEMO_PASSWORD` before seeding.
+
 ## Phase 2 - Enterprise Upgrade (v2.0.0)
 
 Phase 2 turns the single-company demo into a multi-entity enterprise platform. All Phase 1

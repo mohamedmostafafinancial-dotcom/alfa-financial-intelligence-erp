@@ -5,3 +5,5 @@
 4. Tenant isolation covers the new p3 tables only (tenant column plus optional PostgreSQL RLS). p1/p2 tables are not tenant-scoped.
 5. Warehouse facts are not per legal entity (scope "ALFA"), so per-company vs consolidated warehouse reporting is incomplete.
 6. Scheduled warehouse refresh is a CLI/cron function (`refresh_if_stale`), not a daemon.
+
+> v2.2.0: superseded by the full audit in [V2_2_AUDIT_REPORT.md](../V2_2_AUDIT_REPORT.md).

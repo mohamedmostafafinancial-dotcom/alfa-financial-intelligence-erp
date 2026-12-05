@@ -3,3 +3,5 @@ Stack: Python 3 / FastAPI / SQLAlchemy backend, React + Vite frontend, SQLite de
 Method: read the code, ran the v2.0.0 test suite on SQLite, then ran the same suite against a local PostgreSQL 16.2. Findings are in the other audit files.
 Result: v2.0.0 was not PostgreSQL-ready (column overflows, SQL_ASCII failure). Those were fixed in v2.1.0 by widening columns and documenting UTF8.
 All demo data is fictional.
+
+> v2.2.0: superseded by the full audit in [V2_2_AUDIT_REPORT.md](../V2_2_AUDIT_REPORT.md).

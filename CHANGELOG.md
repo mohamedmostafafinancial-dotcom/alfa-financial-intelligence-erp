@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.2.0 - Enterprise Integration & Professional User Experience (fictional demo data)
+
+See docs/V2_2_IMPLEMENTATION_REPORT.md for the honest status, including what is not done.
+
+- **Unified posting service** (`/api/p4/posting`): idempotency, period lock, approval threshold with segregation of duties, reversal, trace, FX conversion, payroll and production-order journals.
+- **12 module workspaces** in the frontend, generated from a backend registry (`/api/p4/modules`): forms with validation, search, actions, calculators, audit trail, Excel/PDF export. Reporting Center page with 25 reports (Arabic/English; PDF, Excel, Word).
+- **Roles**: 10 roles with server-side permissions `p4.<module>.view|edit|approve`; added TREASURY_OFFICER, TAX_SPECIALIST, FINANCIAL_ANALYST.
+- **VAT reconciliation by layer** and **integrity checks**; the v2.1.0 "mismatch" was mostly a flawed comparison. An opening-balance difference remains open.
+- **Demo environment**: five fictional companies in separate databases (`python -m app.p4.demo`).
+- **Fixes**: treasury current debt from facility maturities (was a flat 20%); WHT result shows UNVERIFIED status; PostgreSQL backup with `postgresql+psycopg2://` URLs; `seed --reset` on PostgreSQL; warehouse export error message; CORS and secret key handling; demo password no longer in source or UI; compose has no default secrets; connection pool settings.
+- **Deployment**: `python -m app.migrate_cli` (migration 003), health checks, `.env.example`. Docker not built in the sandbox.
+- **Tests**: 165 backend tests pass on SQLite and on PostgreSQL 16.2 (1 SQLite-only skip), 14 frontend unit tests.
+- ZATCA remains simulated, tax rates remain UNVERIFIED, not declared production ready.
+
 ## v2.0.0 — Phase 2: Enterprise Upgrade (fictional demo data)
 
 All Phase 1 features preserved unchanged (20 regression tests assert the exact FY2025 figures).
