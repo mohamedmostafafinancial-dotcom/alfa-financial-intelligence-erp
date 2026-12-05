@@ -22,6 +22,7 @@ from .db import Base, SessionLocal, engine
 from .security import hash_password
 from .seed_data import *
 from . import services as svc
+from .p2 import models as _p2_models  # noqa: F401  (registers Phase 2 tables)
 
 D = Decimal
 YEAR = 2025
@@ -644,6 +645,9 @@ def seed(reset=False, verbose=True):
     # lock closed periods Jan-Sep 2025 (period locking demo)
     for mi in range(1, 10):
         lock_period(s, YEAR, mi, "finance.manager")
+    s.commit()
+    from .p2.seed import seed_phase2
+    seed_phase2(s)
     s.commit()
     s.close()
 
