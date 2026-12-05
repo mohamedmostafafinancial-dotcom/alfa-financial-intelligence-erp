@@ -28,7 +28,7 @@ def answer(session, question: str):
                     source_function=source, data=data or {}, disclaimer=DISCLAIMER)
 
     # profitability diagnosis (consolidated)
-    if re.search(r"(group|consolidat).*(profit|ربح)|ربح.*(مجموع|موحد)|profitability", q):
+    if re.search(r"(group|consolidat).*(profit|ربح)|ربح.*(مجموع|موحد)|group profitability| consolidated", q):
         c = group.consolidate(session, AS_OF)
         en = (f"Group net profit FY2025 is SAR {_money(c['net_profit'])}: SAR {_money(c['owners_profit'])} to owners "
               f"and SAR {_money(c['nci_profit'])} to non-controlling interests. Consolidated revenue after "
@@ -41,7 +41,7 @@ def answer(session, question: str):
                          nci=float(c["nci_profit"])))
 
     # cash-flow risk
-    if re.search(r"cash.?flow|risk|liquidity|سيولة|خطر|نقدية", q):
+    if re.search(r"cash|liquidity|سيولة|نقدية", q):
         st = treasury.stress_test(session)
         al = treasury.alerts(session)
         en = (f"13-week stress test (2-week collection delay, 10% collections haircut, 5% payment increase): "
