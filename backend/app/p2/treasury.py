@@ -75,12 +75,20 @@ def metrics(session, year=2025):
     ebitda = float(ac["ebitda"])
     debt, cash = float(bs["debt"]), float(bs["cash"])
     cur_assets = cash + float(bs["ar"]) + float(bs["inv"]) + float(bs["oca"])
-    cur_liab = float(bs["ap"] + bs["ol"]) + 0.2 * debt   # one fifth of loans treated as current (amortising)
-    service = sum(float(D(f.drawn)) / max(1, (f.maturity.year - year)) + float(D(f.drawn)) * f.rate_pct / 100
-                  for f in [])  # placeholder replaced below
+    # v2.2.0: the current portion of debt comes from facility maturities (drawn amounts falling due within 12 months
+    # of the balance sheet date). v2.1.0 treated a flat 20% of debt as current. The flat rule is only a labelled
+    # fallback when no facility schedule exists.
+    from datetime import date as _date
+    fac = session.execute(select(p.BankFacility).where(p.BankFacility.kind != "LG")).scalars().all()
+    if fac:
+        cur_debt = sum(float(D(f.drawn)) for f in fac if f.maturity <= _date(year + 1, 12, 31))
+        basis = "facility maturities within 12 months"
+    else:
+        cur_debt, basis = 0.2 * debt, "FALLBACK ASSUMPTION: 20% of debt (no facility schedule)"
+    cur_liab = float(bs["ap"] + bs["ol"]) + min(cur_debt, debt)
     return dict(NET_DEBT_EBITDA=(debt - cash) / ebitda if ebitda else None,
                 CURRENT_RATIO=cur_assets / cur_liab if cur_liab else None,
-                GEARING=debt / (debt + float(ac["equity"])), EBITDA=ebitda, DEBT=debt, CASH=cash,
+                GEARING=debt / (debt + float(ac["equity"])), EBITDA=ebitda, DEBT=debt, CASH=cash, CURRENT_DEBT=cur_debt, CURRENT_DEBT_BASIS=basis,
                 INTEREST_COVER=(ebitda - float(ac["dep"])) / float(ac["finance"]) if ac["finance"] else None)
 
 
@@ -88,7 +96,9 @@ def covenants(session, year=2025):
     mt = metrics(session, year)
     fac = session.execute(select(p.BankFacility).where(p.BankFacility.kind != "LG")).scalars().all()
     service = sum(float(D(f.drawn)) / max(1, (f.maturity.year - year)) + float(D(f.drawn)) * f.rate_pct / 100 for f in fac)
+    # DSCR uses cash flow available for debt service ~ 70% of EBITDA. This is an ASSUMPTION (documented), not a measured figure.
     mt["DSCR"] = mt["EBITDA"] * 0.7 / service if service else None
+    mt["DSCR_BASIS"] = "ASSUMPTION: CFADS = 70% of EBITDA"
     rows = []
     for c in session.execute(select(p.Covenant).order_by(p.Covenant.bank, p.Covenant.metric)).scalars():
         val = mt.get(c.metric)

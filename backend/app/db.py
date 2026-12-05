@@ -12,6 +12,11 @@ _kwargs = {}
 if DATABASE_URL.startswith("sqlite"):
     _kwargs["connect_args"] = {"check_same_thread": False}
 
+else:
+    # PostgreSQL connection pool (v2.2.0): sized by environment, with liveness checks before reuse
+    _kwargs.update(pool_size=int(os.getenv("ALFA_DB_POOL_SIZE", "10")), max_overflow=int(os.getenv("ALFA_DB_MAX_OVERFLOW", "10")),
+                   pool_pre_ping=True, pool_recycle=1800)
+
 engine = create_engine(DATABASE_URL, future=True, **_kwargs)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False, future=True)
 Base = declarative_base()

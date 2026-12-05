@@ -210,8 +210,15 @@ def failed_login_report(session, since_minutes=60, threshold=3, now=None):
 
 
 # ---- backup (PostgreSQL) ---------------------------------------------------------------------------------------------------------
+def _libpq_url(url: str) -> str:
+    """pg_dump/pg_restore take libpq URIs: strip a SQLAlchemy driver suffix such as postgresql+psycopg2://."""
+    import re
+    return re.sub(r"^postgresql\+\w+://", "postgresql://", url)
+
+
 def pg_backup(database_url: str, dest_dir: str, pg_dump="pg_dump"):
     import subprocess
+    database_url = _libpq_url(database_url)
     os.makedirs(dest_dir, exist_ok=True)
     out = os.path.join(dest_dir, "alfa_%s.dump" % datetime.utcnow().strftime("%Y%m%d_%H%M%S"))
     r = subprocess.run([pg_dump, "-Fc", "-f", out, database_url], capture_output=True, text=True)
@@ -224,7 +231,7 @@ def pg_backup(database_url: str, dest_dir: str, pg_dump="pg_dump"):
 def pg_verify_restore(dump_file: str, scratch_url: str, pg_restore="pg_restore"):
     """Restore into a scratch database and return per-table row counts for comparison. Never restores into the live database."""
     import subprocess
-    r = subprocess.run([pg_restore, "--no-owner", "--clean", "--if-exists", "-d", scratch_url, dump_file], capture_output=True, text=True)
+    r = subprocess.run([pg_restore, "--no-owner", "--clean", "--if-exists", "-d", _libpq_url(scratch_url), dump_file], capture_output=True, text=True)
     from sqlalchemy import create_engine
     e = create_engine(scratch_url)
     with e.connect() as c:

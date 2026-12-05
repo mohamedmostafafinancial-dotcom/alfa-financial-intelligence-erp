@@ -1,25 +1,36 @@
+# Required environment (copy .env.example to .env and set real values; nothing here is a usable default):
+#   POSTGRES_PASSWORD, ALFA_SECRET_KEY, ALFA_DEMO_PASSWORD (only if ALFA_SEED=1)
 services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: alfa
-      POSTGRES_PASSWORD: alfa_demo
-      POSTGRES_DB: alfa_erp
+      POSTGRES_USER: ${POSTGRES_USER:-alfa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-alfa_erp}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U alfa"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-alfa} -d ${POSTGRES_DB:-alfa_erp}"]
       interval: 5s
       timeout: 3s
       retries: 10
   backend:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg2://alfa:alfa_demo@db:5432/alfa_erp
-      SECRET_KEY: change-me-in-production
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-alfa}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-alfa_erp}
+      SECRET_KEY: ${ALFA_SECRET_KEY:?set ALFA_SECRET_KEY in .env}
+      ALFA_ENV: ${ALFA_ENV:-production}
+      ALFA_CORS_ORIGINS: ${ALFA_CORS_ORIGINS:-http://localhost:3000}
+      ALFA_SEED: ${ALFA_SEED:-0}
+      ALFA_DEMO_PASSWORD: ${ALFA_DEMO_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/health').status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     ports:
       - "8000:8000"
   frontend:
@@ -27,7 +38,8 @@ services:
     environment:
       API_INTERNAL_URL: http://backend:8000
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - "3000:3000"
 volumes:

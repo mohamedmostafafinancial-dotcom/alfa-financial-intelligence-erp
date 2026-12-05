@@ -30,8 +30,7 @@ export default function Login() {
         {err && <div className="text-red-600 text-sm mb-2">{err}</div>}
         <button className="bg-gold text-white rounded w-full py-2 font-bold">تسجيل الدخول</button>
         <p className="text-[11px] text-gray-400 mt-3">
-          Demo credentials (see README): system.admin / finance.manager / chief.accountant / accountant /
-          cost.controller / internal.auditor / executive - password Demo@2025!
+          بيانات توضيحية وهمية. كلمات المرور تُضبط عبر ALFA_DEMO_PASSWORD (انظر README) | Fictional demo data. Passwords are set through ALFA_DEMO_PASSWORD (see README).
         </p>
       </form>
     </div>

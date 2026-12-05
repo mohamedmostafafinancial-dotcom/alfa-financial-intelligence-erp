@@ -250,3 +250,28 @@ def test_posting_into_locked_period_rejected(client, session):
     p = session.execute(select(m.Period)).scalars().first() if hasattr(m, "Period") else None
     if p is None:
         pytest.skip("no period model")
+
+
+def test_actions_are_audited_and_trail_is_readable(client):
+    h = H("auditor")
+    r = client.post("/api/p4/audit/res/engagements", headers=h, json={
+        "code": "E-TRAIL", "client": "Alfa (demo)", "period_start": "2025-01-01", "period_end": "2025-12-31"})
+    assert r.status_code == 200, r.text
+    tr = client.get("/api/p4/audit/trail", headers=h).json()
+    assert any(x["action"] == "P4_CREATE" and x["user"] == "auditor" for x in tr)
+    assert client.get("/api/p4/audit/trail", headers=H("cost.controller")).status_code == 403
+
+
+def test_audit_hash_chain_still_verifies(client, session):
+    from app.accounting import verify_audit_chain
+    ok, bad = verify_audit_chain(session)
+    assert ok is True and bad is None
+
+
+def test_treasury_current_debt_comes_from_facility_maturities(client, session):
+    from app.p2 import treasury
+    mt = treasury.metrics(session, 2025)
+    assert mt["CURRENT_DEBT_BASIS"].startswith("facility maturities")
+    assert 0 <= mt["CURRENT_DEBT"] <= mt["DEBT"]
+    cov = treasury.covenants(session, 2025)
+    assert "ASSUMPTION" in cov["metrics"]["DSCR_BASIS"]

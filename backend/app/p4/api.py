@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..accounting import AccountingError
+from ..accounting import AccountingError, audit
 from ..db import get_session
 from ..p2.api import Authed, current_user, need
 from ..security import can
@@ -87,7 +87,10 @@ def create_res(module: str, resource: str, body: dict, u: Authed = Depends(curre
 
     def go():
         data = coerce(r.fields, body)
-        return r.create_fn(s, u.username, data)
+        out = r.create_fn(s, u.username, data)
+        audit(s, u.username, "P4_CREATE", "p4:%s.%s" % (module, resource), (out or {}).get("id", "") if isinstance(out, dict) else "",
+              {k: str(v)[:80] for k, v in list(data.items())[:8]})
+        return out
     return _run(s, go)
 
 
@@ -101,7 +104,9 @@ def action_res(module: str, resource: str, rid: int, action: str, body: dict = N
 
     def go():
         data = coerce(a.fields, body or {})
-        return a.fn(s, u.username, rid, data)
+        out = a.fn(s, u.username, rid, data)
+        audit(s, u.username, "P4_" + action.upper(), "p4:%s.%s" % (module, resource), rid, {k: str(v)[:80] for k, v in list(data.items())[:8]})
+        return out
     return _run(s, go)
 
 
@@ -115,8 +120,21 @@ def calc(module: str, key: str, body: dict = None, u: Authed = Depends(current_u
     def go():
         data = coerce(c.fields, body or {})
         data["_user"] = u.username
-        return c.fn(s, data)
+        out = c.fn(s, data)
+        if c.level != "view":
+            audit(s, u.username, "P4_CALC_" + key.upper(), "p4:%s.calc" % module, key, {})
+        return out
     return _run(s, go)
+
+
+@router.get("/{module}/trail")
+def trail(module: str, limit: int = 100, u: Authed = Depends(current_user), s: Session = Depends(get_session)):
+    """Audit trail (hash-chained audit_log) filtered to this module's entities."""
+    from sqlalchemy import select
+    from ..models import AuditLog
+    _perm(u, module, "view")
+    rows = s.execute(select(AuditLog).where(AuditLog.entity.like("p4:%s.%%" % module)).order_by(AuditLog.id.desc()).limit(min(limit, 500))).scalars()
+    return [dict(id=a.id, ts=a.ts.isoformat(), user=a.username, action=a.action, entity=a.entity, entity_id=a.entity_id, detail=a.detail) for a in rows]
 
 
 def _table(module, s, key):

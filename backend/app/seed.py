@@ -24,6 +24,7 @@ from .seed_data import *
 from . import services as svc
 from .p2 import models as _p2_models  # noqa: F401  (registers Phase 2 tables)
 from .p3 import models as _p3_models  # noqa: F401  (registers Phase 3 tables)
+from .p4 import models as _p4_models  # noqa: F401  (registers v2.2.0 tables so --reset can drop them in order)
 
 D = Decimal
 YEAR = 2025
