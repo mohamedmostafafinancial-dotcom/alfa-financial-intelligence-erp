@@ -22,7 +22,7 @@ from .reports import REGISTRY, TITLES, run_report
 from .security import can, decode_token, make_token, verify_password
 from .validate import run_all
 
-app = FastAPI(title="ALFA Financial Intelligence & ERP", version="2.0.0",
+app = FastAPI(title="ALFA Financial Intelligence & ERP", version="2.1.0",
               description="Fictional demonstration ERP - ALFA Integrated Services Company. Not real data.")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -300,3 +300,5 @@ def health():
 from .p2.api import router as p2_router  # noqa: E402
 
 app.include_router(p2_router)
+from .p3.api import router as p3_router  # noqa: E402
+app.include_router(p3_router)

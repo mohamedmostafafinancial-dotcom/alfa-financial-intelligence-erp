@@ -18,37 +18,6 @@ AS_OF = date(2025, 12, 31)
 IFRS_AS_OF = date(2026, 12, 31)
 
 
-@pytest.fixture(scope="session")
-def seeded_db():
-    if os.path.exists(DB_PATH):
-        os.remove(DB_PATH)
-    env = dict(os.environ, DATABASE_URL=f"sqlite:///{DB_PATH}")
-    r = subprocess.run([sys.executable, "-W", "ignore", "-m", "app.seed", "--reset"],
-                       cwd=BACKEND, env=env, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr[-2000:]
-    os.environ["DATABASE_URL"] = f"sqlite:///{DB_PATH}"
-    yield DB_PATH
-    os.remove(DB_PATH)
-
-
-@pytest.fixture()
-def session(seeded_db):
-    from app.db import SessionLocal
-    s = SessionLocal()
-    try:
-        yield s
-    finally:
-        s.rollback()
-        s.close()
-
-
-@pytest.fixture(scope="session")
-def client(seeded_db):
-    from fastapi.testclient import TestClient
-    from app.main import app
-    return TestClient(app)
-
-
 def login(client, username, password="Demo@2025!", otp=None):
     body = {"username": username, "password": password}
     if otp:
@@ -410,6 +379,7 @@ def test_rate_limiter():
     assert rl.allow("other") is True
 
 
+@pytest.mark.skipif(os.getenv('TEST_DATABASE_URL','').startswith('postgresql'), reason='Phase 2 backup helper is SQLite-only; PostgreSQL is covered by test_p3_pg_backup')
 def test_backup_and_verify(session, tmp_path):
     from app.db import DATABASE_URL
     from app.p2 import security2 as sec

@@ -72,3 +72,12 @@ def make_token_jti(username: str, role: str, jti: str, hours: int = None) -> str
     payload = {"sub": username, "role": role, "jti": jti,
                "exp": datetime.utcnow() + timedelta(hours=hours or TOKEN_HOURS)}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGO)
+
+# ---- Phase 3 (v2.1.0) permissions ---------------------------------------------------------------------------------
+PERMISSIONS.update({
+    "p3.view": PERMISSIONS["view"],
+    "p3.advisory": ["SYSTEM_ADMIN", "FINANCE_MANAGER", "CHIEF_ACCOUNTANT", "EXECUTIVE", "INTERNAL_AUDITOR"],
+    "p3.audit": ["SYSTEM_ADMIN", "INTERNAL_AUDITOR", "FINANCE_MANAGER"],
+    "p3.admin": ["SYSTEM_ADMIN"],
+    "p3.approve": ["SYSTEM_ADMIN", "FINANCE_MANAGER", "EXECUTIVE"],
+})

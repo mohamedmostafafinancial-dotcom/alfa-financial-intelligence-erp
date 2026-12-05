@@ -173,3 +173,8 @@ python -m app.validate                       # 12/12 reconciliations
   documented transparently in `docs/DATASET.md`.
 - The 13-week forecast is a deterministic bucket model, not a statistical forecast.
 - SQLite is for local runs; use the Docker PostgreSQL stack for anything concurrent.
+
+
+## v2.1.0 – Professional Financial Control, Audit & Intelligence Upgrade
+Adds `backend/app/p3/` (audit engagements, costing, tax/ZATCA workflow, bank/AR/AP/inventory control, FP&A, KPI health score, IFRS 3, valuation, security hardening, tenancy, data warehouse) and 12 advisory reports exported to PDF/Excel/Word in Arabic and English. See `docs/audit/` for the Phase 0 audit, `docs/TEST_REPORT.md` for executed results and `docs/ACCOUNTING_METHODOLOGY.md` for limits.
+**Honest status:** ZATCA is a local workflow plus sandbox stub only: no live connection, no certification. PostgreSQL was tested on a local 16.2 instance, not production. Tax rates are UNVERIFIED defaults. Frontend coverage of the new modules is limited (API-first release). All data is fictional.
