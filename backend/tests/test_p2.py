@@ -379,6 +379,7 @@ def test_rate_limiter():
     assert rl.allow("other") is True
 
 
+@pytest.mark.skipif(os.getenv('TEST_DATABASE_URL','').startswith('postgresql'), reason='Phase 2 backup helper is SQLite-only; PostgreSQL is covered by test_p3_pg_backup')
 def test_backup_and_verify(session, tmp_path):
     from app.db import DATABASE_URL
     from app.p2 import security2 as sec

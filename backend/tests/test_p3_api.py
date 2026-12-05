@@ -9,10 +9,13 @@ def client(seeded_db):
     return TestClient(app)
 
 
+ROLES = {"admin": "SYSTEM_ADMIN", "auditor": "INTERNAL_AUDITOR", "accountant": "ACCOUNTANT", "cost.controller": "COST_CONTROLLER"}
+
+
 def login(client, u):
-    r = client.post("/api/p2/auth/login", json=dict(username=u, password="Demo@2025!"))
-    assert r.status_code == 200, r.text
-    return {"Authorization": "Bearer " + r.json()["token"]}
+    # signed token for the seeded user's role (avoids interacting with lockouts from other tests)
+    from app.security import make_token
+    return {"Authorization": "Bearer " + make_token(u, ROLES[u])}
 
 
 def test_kpis_and_rbac(client):
