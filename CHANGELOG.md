@@ -1,0 +1,23 @@
+# Changelog
+
+## v2.0.0 — Phase 2: Enterprise Upgrade (fictional demo data)
+
+All Phase 1 features preserved unchanged (20 regression tests assert the exact FY2025 figures).
+
+- **Multi-company group** — parent + 4 subsidiaries (Saudi, Egypt, UAE), ownership %, group chart of accounts, per-entity trial balance, FY2025 consolidation with eliminations and non-controlling interest, intercompany reconciliation.
+- **Multi-currency / IAS 21** — SAR, EGP, USD, AED; fictional configurable FX rates; transaction/translation differences; closing-rate balance-sheet translation and average-rate income-statement translation.
+- **Advanced IFRS engine** — IFRS 15 (5-step contract revenue), IFRS 16 (ROU asset + lease liability), IAS 16 (cost model), IAS 36 (impairment), IAS 12 (deferred tax), IAS 37 (provisions); FY2026 journals posted to the separate group ledger.
+- **Financial modeling center** — editable assumptions, 5-year 3-statement projection, DCF (EV, equity value), scenario analysis (base/upside/downside), sensitivity tables (growth × WACC), Monte Carlo (seeded, reproducible).
+- **Corporate finance** — capex evaluation (NPV, IRR, payback), financing mix, dividend policy, valuation summary.
+- **Advanced contracting** — project contracts, progress billing, retention, WIP, milestone revenue.
+- **Catering / Hajj & Umrah control** — catering orders with event costing, camp and pilgrim capacity control, per-package profitability.
+- **Advanced treasury** — bank accounts, daily liquidity, facility utilization, covenant tracking, 13-week cash-flow forecast, stress test, treasury alerts.
+- **Saudi compliance** — VAT return summary and reconciliation (documented opening-balance differences), Zakat base computation, WHT register, GOSI, Saudization, ZATCA e-invoicing **readiness only** (no live connection).
+- **CFO intelligence** — 9 Phase 2 intents (liquidity, covenants, FX exposure, Zakat, contracting WIP, catering profitability, runway, DSCR, NCI) with bilingual answers and Phase 1 fallback preserved.
+- **Enterprise security** — TOTP MFA, session management with jti revocation, login lockout, rate limiting, segregation-of-duties matrix, approval workflows, backup/verify utility.
+- **Professional reporting** — 51-report registry; every report exports to Excel (xlsx) and PDF; Arabic/English titles, columns and labels.
+- **API** — new versioned router at `/api/p2`; app version 2.0.0; versioned migrations (`p2_schema_migrations`, 35 new tables).
+- **Frontend** — Enterprise Reports page (10 module tabs), Modeling Center, Security page; full Arabic RTL and English LTR.
+- **Tests** — 53 new backend tests + 5 frontend tests; 73/73 backend pass.
+
+Known limitations: consolidation covers FY2025 only; IAS 16 cost model only; Monte Carlo is seeded/reproducible; intercompany recon entry IC-002 carries a deliberate 5,000 SAR difference to demonstrate the exception view; Docker/PostgreSQL untested (SQLite verified); FX rates are fictional and configurable; ZATCA integration is readiness-only.

@@ -10,6 +10,40 @@ A complete, runnable financial-intelligence and ERP demonstration built for the 
 > deterministic rule-based assistant - no generative model. No ZATCA integration exists or is
 > claimed; the VAT return and Zakat working paper are demonstrations only.
 
+## Phase 2 - Enterprise Upgrade (v2.0.0)
+
+Phase 2 turns the single-company demo into a multi-entity enterprise platform. All Phase 1
+features and the exact FY2025 figures are preserved unchanged (regression tests assert them).
+
+- **Multi-company group** - parent plus 4 fictional subsidiaries (Saudi, Egypt, UAE), group
+  chart of accounts, per-entity trial balances, FY2025 consolidation with eliminations and
+  non-controlling interest, intercompany reconciliation (IC-002 carries a deliberate 5,000 SAR
+  difference to demonstrate the exception view).
+- **Multi-currency / IAS 21** - SAR, EGP, USD, AED with fictional configurable FX rates;
+  closing-rate balance-sheet and average-rate income-statement translation.
+- **Advanced IFRS engine** - IFRS 15, IFRS 16, IAS 16 (cost model), IAS 36, IAS 12, IAS 37;
+  FY2026 journals in the separate group ledger.
+- **Financial modeling center** - editable assumptions, 5-year 3-statement projection, DCF,
+  scenarios, sensitivity tables, seeded reproducible Monte Carlo.
+- **Corporate finance, advanced contracting, catering / Hajj & Umrah control, advanced
+  treasury** (13-week forecast, facilities, covenants, stress test).
+- **Saudi compliance** - VAT return and reconciliation, Zakat base, WHT, GOSI, Saudization,
+  ZATCA e-invoicing **readiness only** - no live ZATCA connection exists or is claimed.
+- **CFO intelligence** - 9 new intents on top of the Phase 1 rule-based assistant.
+- **Enterprise security** - TOTP MFA, session revocation, lockout, rate limiting,
+  segregation-of-duties matrix, approval workflows, backup/verify utility.
+- **Professional reporting** - 51-report registry; every report exports to Excel and PDF in
+  Arabic and English. New screens: Enterprise Reports (10 module tabs), Modeling Center,
+  Security.
+- **API** - versioned router at `/api/p2`, versioned migrations (`p2_schema_migrations`,
+  35 new tables, reference SQL in `backend/migrations/001_phase2_schema.sql`).
+
+Known limitations: consolidation covers FY2025 only; IAS 16 cost model only; Monte Carlo is
+seeded for reproducibility; Docker/PostgreSQL untested (SQLite verified); FX rates are fictional.
+
+See `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md`, `docs/USER_MANUAL.md`,
+`CHANGELOG.md`, and screenshots in `docs/screenshots/`.
+
 ## Features
 
 - **Double-entry accounting engine** - balanced-entry validation, draft → submit → approve → post
