@@ -1,0 +1,5 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body { @apply bg-sand text-gray-900; }
+[dir="rtl"] body { font-family: "Segoe UI", Tahoma, sans-serif; }
