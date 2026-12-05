@@ -19,8 +19,14 @@ def _m001(session):
     Base.metadata.create_all(engine)
 
 
+def _m002(session):
+    from ..p3.migrate import m002
+    m002(session)
+
+
 MIGRATIONS = [
     ("001", "phase2_schema", _m001),
+    ("002", "phase3_schema_v2_1_0", _m002),
 ]
 
 

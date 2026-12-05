@@ -23,6 +23,7 @@ from .security import hash_password
 from .seed_data import *
 from . import services as svc
 from .p2 import models as _p2_models  # noqa: F401  (registers Phase 2 tables)
+from .p3 import models as _p3_models  # noqa: F401  (registers Phase 3 tables)
 
 D = Decimal
 YEAR = 2025
@@ -648,6 +649,12 @@ def seed(reset=False, verbose=True):
     s.commit()
     from .p2.seed import seed_phase2
     seed_phase2(s)
+    s.commit()
+    # Phase 3 (v2.1.0): migration 002 (tables, DB guards, accounts) and configurable tax defaults
+    from .p2 import migrate as _mig
+    _mig.apply(s)
+    from .p3 import tax as _tax
+    _tax.seed_defaults(s)
     s.commit()
     s.close()
 

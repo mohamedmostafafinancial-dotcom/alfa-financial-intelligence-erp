@@ -12,31 +12,6 @@ BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BACKEND, "alfa_erp_test.db")
 
 
-@pytest.fixture(scope="session")
-def seeded_db():
-    """Seed a throwaway database once for the whole test session."""
-    if os.path.exists(DB_PATH):
-        os.remove(DB_PATH)
-    env = dict(os.environ, DATABASE_URL=f"sqlite:///{DB_PATH}")
-    r = subprocess.run([sys.executable, "-W", "ignore", "-m", "app.seed", "--reset"],
-                       cwd=BACKEND, env=env, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr[-2000:]
-    os.environ["DATABASE_URL"] = f"sqlite:///{DB_PATH}"
-    yield DB_PATH
-    os.remove(DB_PATH)
-
-
-@pytest.fixture()
-def session(seeded_db):
-    from app.db import SessionLocal
-    s = SessionLocal()
-    try:
-        yield s
-    finally:
-        s.rollback()
-        s.close()
-
-
 # ---------------------------------------------------------------- engine rules
 def test_unbalanced_entry_rejected(session):
     from app.accounting import create_entry, AccountingError
