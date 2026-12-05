@@ -1,0 +1,2 @@
+# Database Schema (v2.1.0)
+p3 tables are defined in `backend/app/p3/models.py` (audit engagements/procedures/evidence/confirmations, cost records, tax rate table and ZATCA queue, bank statement/matching, plan versions, security events and approval requests, warehouse dimensions/facts) and all carry a `tenant` column. Use `python -m app.p3.migrate` style migrations in `p3/migrate.py`. PostgreSQL requires a UTF8 database. Views for Power BI are created by `dw.create_views`.

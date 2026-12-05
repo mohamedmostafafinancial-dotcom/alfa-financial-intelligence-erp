@@ -1,0 +1,3 @@
+# Accounting Methodology
+Money is integer halalas; ledger figures come from posted entries only. KPI formulas are listed with each KPI (`kpi.METHODOLOGY`). Costing: process costing, standard variances, ABC, project/IPC, recipe costing. Valuation: CAPM, WACC, FCFF/FCFE, Gordon and exit-multiple terminal value, WACC x growth sensitivity; valuation inputs are assumptions and are labelled as such. Advisory report narratives are rule-based templates, not AI-generated analysis.
+Limits: tax/zakat/WHT rates are UNVERIFIED defaults (sources noted in the rate table; verify with a qualified adviser). No ZATCA certification.

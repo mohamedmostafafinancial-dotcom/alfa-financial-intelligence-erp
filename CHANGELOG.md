@@ -21,3 +21,12 @@ All Phase 1 features preserved unchanged (20 regression tests assert the exact F
 - **Tests** — 53 new backend tests + 5 frontend tests; 73/73 backend pass.
 
 Known limitations: consolidation covers FY2025 only; IAS 16 cost model only; Monte Carlo is seeded/reproducible; intercompany recon entry IC-002 carries a deliberate 5,000 SAR difference to demonstrate the exception view; Docker/PostgreSQL untested (SQLite verified); FX rates are fictional and configurable; ZATCA integration is readiness-only.
+
+
+## 2.1.0
+- Phase 0 audit docs under docs/audit.
+- New: p3 audit, costing, tax, control, FP&A, KPI, IFRS 3, valuation (WACC x terminal growth sensitivity), security, tenancy, data warehouse modules.
+- New: `/api/p3` (KPIs, drill-down, 12 advisory reports x PDF/XLSX/DOCX x AR/EN, audit chain, DW refresh) with new permissions.
+- Fixed: PostgreSQL column overflows in p2 models; test fixture can run on PostgreSQL (`TEST_DATABASE_URL`).
+- Fixed: duplicate-posting check keyed on source, source_ref and date.
+- Known gaps: no ZATCA certification/live link; frontend pages for new modules not built; PG tested locally only.

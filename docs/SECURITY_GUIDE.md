@@ -1,0 +1,2 @@
+# Security Guide
+RBAC permission map in `app/security.py` (p3.* added). MFA/TOTP and sessions from Phase 2. Segregation of duties and maker-checker multi-level approvals in `p3/security3.py` (maker cannot approve own request). Hash-chained audit events, verifiable via `verify_events`. Optional Fernet encryption (`cryptography`) for stored secrets; keys come from the environment. PostgreSQL RLS is optional and covers p3 tables only. No credentials are stored in the repo.
