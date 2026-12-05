@@ -49,7 +49,7 @@ def _guard_posted(session, flush_context, instances):
             if old == "POSTED":
                 changed = [a.key for a in obj.__mapper__.column_attrs
                            if get_history(obj, a.key).has_changes()]
-                allowed = {"reversed_by_id"}
+                allowed = {"reversed_by_id", "reversal_of_id"}
                 if set(changed) - allowed:
                     raise AccountingError("Posted journal entries are immutable (attempted change: %s)."
                                           % ",".join(sorted(set(changed) - allowed)))
