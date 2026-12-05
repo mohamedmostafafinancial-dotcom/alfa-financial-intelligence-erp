@@ -1,0 +1,135 @@
+# ALFA Financial Intelligence & ERP
+
+نظام متكامل للذكاء المالي والتخطيط المحاسبي — مشروع توضيحي كامل ببيانات وهمية
+
+A complete, runnable financial-intelligence and ERP demonstration built for the fictional
+**ALFA Integrated Services Company** (Saudi Arabia, SAR, fiscal year 2025).
+
+> **Disclaimer.** Every company, person, bank, balance and transaction in this repository is
+> fictional demonstration data. No real company data, no secrets. The "AI Financial Advisor" is a
+> deterministic rule-based assistant - no generative model. No ZATCA integration exists or is
+> claimed; the VAT return and Zakat working paper are demonstrations only.
+
+## Features
+
+- **Double-entry accounting engine** - balanced-entry validation, draft → submit → approve → post
+  workflow with an approval matrix, segregation of duties, reversal entries (no deletes),
+  period locking, and a tamper-evident hash-chained audit log.
+- **179-account bilingual chart of accounts** (Arabic/English) with 7 cost centers, typed by
+  statement section.
+- **Exact FY2025 dataset** - every figure below is produced by ~1,000 real posted transactions,
+  not hard-coded in reports: revenue 12.0M, direct costs 8.1M, opex 2.4M, EBITDA 1.5M,
+  depreciation 300k, EBIT 1.2M, finance costs 250k, profit before zakat 950k, zakat 50k,
+  **net profit 900k**; cash 850k, AR 2.4M, inventory 650k, net PP&E 2.1M, **total assets 6.2M**;
+  AP 1.45M, net VAT payable 180k, loans 1.32M, equity 2.9M. Cash flow: opening 500k,
+  operating +900k, investing -450k, financing -100k, closing 850k.
+- **Subledgers** - AR (invoices, credit notes, receipts, aging), AP (bills, debit notes, payment
+  runs, aging), fixed assets (register, straight-line/declining-balance depreciation, disposals),
+  inventory (valuation and movements), payroll, loans and bank facilities, bank statement
+  reconciliation (415/415 lines matched).
+- **Budgeting** - FY2025 budget vs actual, and three FY2026 scenarios (Base / Optimistic /
+  Pessimistic) with stored assumptions.
+- **Treasury** - 13-week cash-flow forecast from open-document due dates plus recurring payroll,
+  loan installments and the quarterly VAT settlement, with liquidity warnings against a 300k SAR
+  policy floor. The FY2025 data includes a revolving Murabaha working-capital facility drawn
+  1.45M and fully repaid inside the year.
+- **8 financial statements** plus **34 operational reports** (42 in total), each exportable to
+  **Excel and PDF** (PDF renders shaped Arabic via embedded Noto fonts).
+- **KPI dashboard** - 18 KPIs, each with value, formula, FY2024 comparative (labelled
+  demonstration input), variance, trend indicator and a bilingual explanation.
+- **Rule-based CFO assistant** - answers profit/margin/cash/DSO/VAT/zakat/loan/scenario questions
+  with figures computed live from the posted ledger, in Arabic and English.
+- **RBAC** - 7 roles (system admin, finance manager, chief accountant, accountant, cost
+  controller, internal auditor, executive) enforced on the API; JWT auth.
+- **12 automated reconciliation tests** - trial balance, balance-sheet equation, AR/AP subledger
+  vs GL, VAT, bank, inventory, fixed assets, P&L vs retained earnings, cash movement, payroll,
+  zakat - all runnable from the CLI, pytest and the API.
+
+## Tech stack
+
+| Layer | Tech |
+| --- | --- |
+| Frontend | Next.js 14, TypeScript, Tailwind CSS, Recharts (Arabic RTL default, English toggle) |
+| Backend | FastAPI, SQLAlchemy 2, Pydantic, JWT, bcrypt |
+| Database | PostgreSQL (Docker) / SQLite (local default) |
+| Reporting | pandas, openpyxl (Excel), reportlab + arabic-reshaper + python-bidi (Arabic PDF) |
+| Tests | pytest (backend, 20 tests), vitest (frontend) |
+| Ops | Docker, docker-compose, GitHub Actions CI |
+
+## Quick start (local, no Docker)
+
+```bash
+# backend
+cd backend
+pip install -r requirements.txt
+python -m app.seed --reset      # builds and seeds the FY2025 database (SQLite)
+python -m app.validate          # runs the 12 reconciliations
+uvicorn app.main:app --reload   # API on http://localhost:8000 (docs at /docs)
+
+# frontend
+cd frontend
+npm install
+npm run dev                     # http://localhost:3000 (proxies /backend/* to the API)
+```
+
+## Quick start (Docker)
+
+```bash
+docker compose up --build
+# frontend http://localhost:3000, API http://localhost:8000
+# backend seeds PostgreSQL automatically on first start
+```
+
+## Demo credentials
+
+All users share the demo password **`Demo@2025!`** (documented here only, per project policy):
+
+| Username | Role |
+| --- | --- |
+| system.admin | SYSTEM_ADMIN |
+| finance.manager | FINANCE_MANAGER |
+| chief.accountant | CHIEF_ACCOUNTANT |
+| accountant | ACCOUNTANT |
+| cost.controller | COST_CONTROLLER |
+| internal.auditor | INTERNAL_AUDITOR |
+| executive | EXECUTIVE |
+
+## Project layout
+
+```
+backend/app/       accounting engine, seed, reports, KPIs, forecast, advisor, exports, API
+backend/tests/     pytest suite (engine, dataset figures, reconciliations, API/RBAC)
+frontend/          Next.js app (dashboard, reports, journal, advisor)
+database/          schema notes
+migrations/        alembic environment notes
+docs/              DATASET.md (how the dataset was built), ARCHITECTURE.md
+sample_data/       FY2024 comparatives CSV (labelled demonstration input)
+reports/           sample Excel/PDF exports generated from the seeded data
+.github/workflows/ CI: seed + reconcile + pytest + frontend build
+```
+
+## API overview
+
+JWT login at `POST /api/auth/login`, then: `GET /api/reports`, `GET /api/reports/{key}`,
+`.../export.xlsx`, `.../export.pdf`, `GET /api/kpis`, `GET /api/journal`,
+`POST /api/journal` + `/submit` `/approve` `/reject` `/post` `/reverse`, `GET /api/forecast/13-week`,
+`GET /api/scenarios`, `POST /api/advisor`, `GET /api/validate`, `GET /api/audit`.
+Interactive docs at `/docs` on the running backend.
+
+## Testing
+
+```bash
+cd backend && python -m pytest tests/ -q     # 20 tests
+cd frontend && npx vitest run                # 4 tests
+python -m app.validate                       # 12/12 reconciliations
+```
+
+## Known limitations
+
+- The VAT return and Zakat working paper are demonstrations, not filings; no ZATCA/Fatoora
+  integration exists.
+- FY2024 comparatives are labelled demonstration inputs, not derived history.
+- Depreciation of the seed's plug asset and the Q4 zero-rated/exempt VAT treatment are
+  documented transparently in `docs/DATASET.md`.
+- The 13-week forecast is a deterministic bucket model, not a statistical forecast.
+- SQLite is for local runs; use the Docker PostgreSQL stack for anything concurrent.

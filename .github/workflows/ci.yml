@@ -1,0 +1,32 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Seed and reconcile
+        working-directory: backend
+        run: |
+          rm -f alfa_erp.db
+          python -m app.seed --reset
+          python -m app.validate
+      - name: Run tests
+        working-directory: backend
+        run: python -m pytest tests/ -q
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Install, test, build
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npx vitest run
+          npm run build
