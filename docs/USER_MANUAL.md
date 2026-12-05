@@ -1,6 +1,6 @@
 # User Manual - Phase 2
 
-Sign in with a demo user (see README; password `Demo@2025!`). The top navigation gains three
+Sign in with a demo user (see README; the password is whatever `ALFA_DEMO_PASSWORD` was set to when seeding). The top navigation gains three
 entries: **Enterprise Reports / تقارير المؤسسة**, **Modeling Center / مركز النمذجة**, and
 **Security / الأمان**. The EN/عربي button switches the whole UI between English (LTR) and
 Arabic (RTL).
