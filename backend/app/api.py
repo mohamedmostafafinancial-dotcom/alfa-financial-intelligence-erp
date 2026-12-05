@@ -22,7 +22,7 @@ from .reports import REGISTRY, TITLES, run_report
 from .security import can, decode_token, make_token, verify_password
 from .validate import run_all
 
-app = FastAPI(title="ALFA Financial Intelligence & ERP", version="1.0.0",
+app = FastAPI(title="ALFA Financial Intelligence & ERP", version="2.0.0",
               description="Fictional demonstration ERP - ALFA Integrated Services Company. Not real data.")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -294,3 +294,9 @@ def audit(limit: int = Query(200, le=2000), s: Session = Depends(get_session),
 @app.get("/api/health")
 def health():
     return {"status": "ok", "product": "ALFA Financial Intelligence & ERP (demonstration)"}
+
+
+# ---- Phase 2 enterprise modules ---------------------------------------------------
+from .p2.api import router as p2_router  # noqa: E402
+
+app.include_router(p2_router)
