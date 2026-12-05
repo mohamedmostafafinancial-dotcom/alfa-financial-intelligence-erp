@@ -45,6 +45,12 @@ A complete, runnable financial-intelligence and ERP demonstration built for the 
   vs GL, VAT, bank, inventory, fixed assets, P&L vs retained earnings, cash movement, payroll,
   zakat - all runnable from the CLI, pytest and the API.
 
+## Screenshots
+
+| Login | Dashboard | Reports |
+|---|---|---|
+| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) | ![Income statement](docs/screenshots/reports.png) |
+
 ## Tech stack
 
 | Layer | Tech |
