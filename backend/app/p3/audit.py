@@ -112,8 +112,10 @@ def attribute_sample_size(population, tolerable_rate=0.05, expected_rate=0.0, co
     tr, er = tolerable_rate, expected_rate
     if er >= tr:
         raise ValueError("expected deviation rate must be below the tolerable rate")
-    n0 = (z * z * er * (1 - er) + 0) / ((tr - er) ** 2) if er > 0 else math.log(1 - confidence / 100) / math.log(1 - tr)
-    n = n0 if er == 0 else (z * math.sqrt(tr * (1 - tr)) / (tr - er)) ** 2
+    if er == 0:
+        n = math.log(1 - confidence / 100) / math.log(1 - tr)
+    else:
+        n = (z * math.sqrt(tr * (1 - tr)) / (tr - er)) ** 2
     n = math.ceil(n)
     return min(population, math.ceil(n / (1 + n / population)))
 

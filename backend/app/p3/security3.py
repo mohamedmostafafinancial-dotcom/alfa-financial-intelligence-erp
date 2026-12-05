@@ -167,11 +167,12 @@ def require_approved(session, request_id, kind):
 
 # ---- duplicate posting check ------------------------------------------------------------------------------------------
 def duplicate_postings(session):
-    """Posted entries sharing (source, source_ref) with a non-empty source_ref, excluding reversals."""
-    q = (select(m.JournalEntry.source, m.JournalEntry.source_ref, func.count(m.JournalEntry.id))
+    """Posted entries sharing (source, source_ref, date) with a non-empty source_ref, excluding reversals.
+    Recurring sources legitimately reuse a source_ref every month, hence the date in the key."""
+    q = (select(m.JournalEntry.source, m.JournalEntry.source_ref, m.JournalEntry.date, func.count(m.JournalEntry.id))
          .where(m.JournalEntry.status == "POSTED", m.JournalEntry.source_ref.isnot(None), m.JournalEntry.entry_type != "REVERSAL")
-         .group_by(m.JournalEntry.source, m.JournalEntry.source_ref).having(func.count(m.JournalEntry.id) > 1))
-    return [dict(source=a, source_ref=b, count=c) for a, b, c in session.execute(q).all()]
+         .group_by(m.JournalEntry.source, m.JournalEntry.source_ref, m.JournalEntry.date).having(func.count(m.JournalEntry.id) > 1))
+    return [dict(source=a, source_ref=b, date=str(d), count=c) for a, b, d, c in session.execute(q).all()]
 
 
 def unbalanced_entries(session):
