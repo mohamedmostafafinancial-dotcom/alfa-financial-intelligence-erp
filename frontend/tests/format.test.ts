@@ -17,3 +17,13 @@ describe("formatting", () => {
     expect(tr("dashboard", "en")).toBe("Dashboard");
   });
 });
+
+describe("phase 2 navigation labels", () => {
+  it("has Arabic and English labels for every Phase 2 nav entry", () => {
+    for (const k of ["enterprise", "modeling", "security", "group", "assumptions", "sessions", "approvals", "backup", "mfa"]) {
+      expect(tr(k, "ar")).not.toBe(k);
+      expect(tr(k, "en")).not.toBe(k);
+      expect(tr(k, "ar")).toMatch(/[؀-ۿ]/);
+    }
+  });
+});

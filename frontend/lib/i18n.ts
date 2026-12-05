@@ -24,6 +24,19 @@ export const t: Record<string, { ar: string; en: string }> = {
   reverse: { ar: "عكس", en: "Reverse" },
   ask: { ar: "اسأل", en: "Ask" },
   sar: { ar: "ر.س", en: "SAR" },
+  enterprise: { ar: "تقارير المؤسسة", en: "Enterprise Reports" },
+  modeling: { ar: "مركز النمذجة", en: "Modeling Center" },
+  security: { ar: "الأمان", en: "Security" },
+  group: { ar: "المجموعة", en: "Group" },
+  assumptions: { ar: "الافتراضات", en: "Assumptions" },
+  run: { ar: "تشغيل", en: "Run" },
+  save: { ar: "حفظ", en: "Save" },
+  sessions: { ar: "الجلسات", en: "Sessions" },
+  approvals: { ar: "الموافقات", en: "Approvals" },
+  backup: { ar: "نسخ احتياطي", en: "Backup" },
+  mfa: { ar: "التحقق بخطوتين", en: "Two-factor authentication" },
+  revoke: { ar: "إلغاء", en: "Revoke" },
+  enable: { ar: "تفعيل", en: "Enable" },
 };
 export function tr(key: string, lang: Lang): string {
   return (t[key] || { ar: key, en: key })[lang];

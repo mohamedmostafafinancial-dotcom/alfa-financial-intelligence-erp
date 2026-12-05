@@ -4,11 +4,11 @@ import { useRouter, usePathname } from "next/navigation";
 import { getSession, clearSession } from "./api";
 import { tr, Lang } from "./i18n";
 
-const NAV = ["dashboard", "reports", "journal", "forecast", "scenarios", "advisor", "audit", "validation"] as const;
+const NAV = ["dashboard", "reports", "enterprise", "modeling", "journal", "forecast", "scenarios", "advisor", "audit", "validation", "security"] as const;
 const HREF: Record<string, string> = {
-  dashboard: "/", reports: "/reports", journal: "/journal", forecast: "/reports?key=forecast-13-week",
-  scenarios: "/reports?key=scenario-comparison", advisor: "/advisor", audit: "/reports?key=audit-trail",
-  validation: "/reports?key=kpi-pack",
+  dashboard: "/", reports: "/reports", enterprise: "/enterprise", modeling: "/modeling", journal: "/journal",
+  forecast: "/reports?key=forecast-13-week", scenarios: "/reports?key=scenario-comparison", advisor: "/advisor",
+  audit: "/reports?key=audit-trail", validation: "/reports?key=kpi-pack", security: "/security",
 };
 
 export default function Shell({ children }: { children: (lang: Lang) => React.ReactNode }) {
